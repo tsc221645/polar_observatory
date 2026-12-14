@@ -6,6 +6,29 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /sources:
+    get:
+      operationId: listSources
+      summary: List cataloged data sources
+      responses:
+        '200':
+          description: Source catalog ordered by slug.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Source'
+        '503':
+          description: Database unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /observations:
     get:
       operationId: listObservations
@@ -84,6 +107,30 @@ paths:
                 $ref: '#/components/schemas/Error'
 components:
   schemas:
+    Source:
+      type: object
+      required: [id, slug, provider, product, version, citation, terms_url, redistribution_status, expected_interval]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        provider:
+          type: string
+        product:
+          type: string
+        version:
+          type: string
+        citation:
+          type: string
+        terms_url:
+          type: string
+          format: uri
+        redistribution_status:
+          type: string
+        expected_interval:
+          type: string
+          description: PostgreSQL interval text, for example 1 day.
     ObservationPage:
       type: object
       required: [data, next_cursor, meta]

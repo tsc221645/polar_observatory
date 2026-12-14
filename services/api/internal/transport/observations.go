@@ -53,6 +53,22 @@ type ObservationStore interface {
 	ListObservations(context.Context, ObservationQuery) (ObservationPage, error)
 }
 
+type Source struct {
+	ID                   string `json:"id"`
+	Slug                 string `json:"slug"`
+	Provider             string `json:"provider"`
+	Product              string `json:"product"`
+	Version              string `json:"version"`
+	Citation             string `json:"citation"`
+	TermsURL             string `json:"terms_url"`
+	RedistributionStatus string `json:"redistribution_status"`
+	ExpectedInterval     string `json:"expected_interval"`
+}
+
+type SourceStore interface {
+	ListSources(context.Context) ([]Source, error)
+}
+
 func observationHandler(store ObservationStore) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		query, err := parseObservationQuery(r)
@@ -78,6 +94,21 @@ func observationHandler(store ObservationStore) http.HandlerFunc {
 			return
 		}
 		writeJSON(w, http.StatusOK, page)
+	}
+}
+
+func sourceHandler(store SourceStore) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if store == nil {
+			writeAPIError(w, http.StatusServiceUnavailable, "database_unavailable", "source catalog is unavailable")
+			return
+		}
+		sources, err := store.ListSources(r.Context())
+		if err != nil {
+			writeAPIError(w, http.StatusServiceUnavailable, "database_unavailable", "source catalog is temporarily unavailable")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"data": sources})
 	}
 }
 
