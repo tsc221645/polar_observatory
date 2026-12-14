@@ -42,6 +42,15 @@ curl 'http://127.0.0.1:8000/api/v1/observations?metric=sea_ice_extent&entity=hem
 The response preserves the normalized value, quality flag, source and artifact
 identifiers, and returns an opaque `next_cursor` when more rows are available.
 
+The source catalog is available without exposing database access:
+
+```sh
+curl http://127.0.0.1:8000/api/v1/sources
+```
+
+It returns provider, product version, citation, terms URL, redistribution
+status, and expected refresh interval for each cataloged source.
+
 ## PostgreSQL readiness
 
 `GET /api/v1/health/ready` returns HTTP 200 when the API can query the migrated source catalog. It returns HTTP 503 when PostgreSQL is unconfigured, unavailable, or the catalog is inaccessible. Liveness remains available during a database outage.

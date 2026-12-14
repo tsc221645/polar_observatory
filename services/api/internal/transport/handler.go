@@ -6,12 +6,8 @@ import (
 	"time"
 )
 
-func NewHandler(checkReady func(context.Context) bool, stores ...ObservationStore) http.Handler {
+func NewHandler(checkReady func(context.Context) bool, observationStore ObservationStore, sourceStore SourceStore) http.Handler {
 	mux := http.NewServeMux()
-	var observations ObservationStore
-	if len(stores) > 0 {
-		observations = stores[0]
-	}
 	mux.HandleFunc("GET /api/v1/health/live", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte("{\"status\":\"ok\"}\n"))
@@ -29,6 +25,7 @@ func NewHandler(checkReady func(context.Context) bool, stores ...ObservationStor
 		}
 		_, _ = w.Write([]byte("{\"status\":\"ok\"}\n"))
 	})
-	mux.HandleFunc("GET /api/v1/observations", observationHandler(observations))
+	mux.HandleFunc("GET /api/v1/observations", observationHandler(observationStore))
+	mux.HandleFunc("GET /api/v1/sources", sourceHandler(sourceStore))
 	return mux
 }

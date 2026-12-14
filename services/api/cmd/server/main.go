@@ -34,6 +34,7 @@ func main() {
 func run(ctx context.Context, addr, databaseURL string, logger *slog.Logger) error {
 	var checkReady func(context.Context) bool
 	var observationStore transport.ObservationStore
+	var sourceStore transport.SourceStore
 	if databaseURL != "" {
 		config, err := pgxpool.ParseConfig(databaseURL)
 		if err != nil {
@@ -47,14 +48,16 @@ func run(ctx context.Context, addr, databaseURL string, logger *slog.Logger) err
 			return errors.New("could not initialize PostgreSQL pool")
 		}
 		defer pool.Close()
-		observationStore = store.NewPostgres(pool)
+		postgresStore := store.NewPostgres(pool)
+		observationStore = postgresStore
+		sourceStore = postgresStore
 		checkReady = func(ctx context.Context) bool {
 			// Query the migrated schema through the same role used for API reads.
 			_, err := pool.Exec(ctx, "SELECT slug FROM polar.sources LIMIT 0")
 			return err == nil
 		}
 	}
-	return serve(ctx, addr, logger, transport.NewHandler(checkReady, observationStore))
+	return serve(ctx, addr, logger, transport.NewHandler(checkReady, observationStore, sourceStore))
 }
 
 func serve(ctx context.Context, addr string, logger *slog.Logger, handler http.Handler) error {

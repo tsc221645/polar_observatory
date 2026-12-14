@@ -35,6 +35,31 @@ func TestObservationsQueryValidationAndStoreCall(t *testing.T) {
 	}
 }
 
+func TestSourcesReturnsCatalog(t *testing.T) {
+	store := &fakeSourceStore{sources: []Source{{ID: "1", Slug: "nsidc", Provider: "NOAA/NSIDC"}}}
+	response := httptest.NewRecorder()
+	sourceHandler(store).ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/sources", nil))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", response.Code)
+	}
+	var body struct {
+		Data []Source `json:"data"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Data) != 1 || body.Data[0].Slug != "nsidc" {
+		t.Fatalf("sources = %+v", body.Data)
+	}
+}
+
+type fakeSourceStore struct {
+	sources []Source
+	err     error
+}
+
+func (f *fakeSourceStore) ListSources(context.Context) ([]Source, error) { return f.sources, f.err }
+
 func TestObservationsErrorsUseContract(t *testing.T) {
 	for _, test := range []struct {
 		name, target string

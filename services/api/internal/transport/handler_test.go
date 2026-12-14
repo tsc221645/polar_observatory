@@ -8,7 +8,7 @@ import (
 )
 
 func TestLiveness(t *testing.T) {
-	handler := NewHandler(nil)
+	handler := NewHandler(nil, nil, nil)
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/health/live", nil))
 
@@ -37,7 +37,7 @@ func TestReadiness(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			response := httptest.NewRecorder()
 			request := httptest.NewRequest(http.MethodGet, "/api/v1/health/ready", nil)
-			NewHandler(test.checkReady).ServeHTTP(response, request)
+			NewHandler(test.checkReady, nil, nil).ServeHTTP(response, request)
 			if response.Code != test.wantStatus || response.Body.String() != test.wantBody {
 				t.Fatalf("response = %d %q, want %d %q", response.Code, response.Body.String(), test.wantStatus, test.wantBody)
 			}
