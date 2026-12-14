@@ -1,0 +1,8 @@
+# Default review owner. Update when the project has dedicated maintainers.
+* @tsc221645
+
+# Sensitive project areas require explicit owner review.
+/database/ @tsc221645
+/config/ @tsc221645
+/contracts/ @tsc221645
+/DATA_LICENSES.md @tsc221645

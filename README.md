@@ -12,6 +12,7 @@ The repository is at the start of v0.1.0. The following drafts define the first 
 - [Source catalog](config/sources.yaml) and [data use review](DATA_LICENSES.md)
 - [Draft OpenAPI contract](contracts/openapi/observations.yaml)
 - [Draft sea ice explorer wireframe](docs/design/sea-ice-explorer.md)
+- [Contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md), and [repository governance](docs/governance/branch-protection.md)
 
 The first bytes of the official NSIDC CSV have been verified. The v0.1.0 gate also requires product permissions, contract review, and an approved explorer mockup. The v0.2.0 milestone introduces the runnable React, Go, Python, and Compose baseline.
 
@@ -50,6 +51,14 @@ curl http://127.0.0.1:8000/api/v1/sources
 
 It returns provider, product version, citation, terms URL, redistribution
 status, and expected refresh interval for each cataloged source.
+
+## Contribution and licensing
+
+Changes to `main` should use pull requests and Conventional Commits. Review
+requirements, branch protection, CODEOWNERS, issue forms, and security reporting
+are documented in the contribution and governance files above. The software
+license is still pending project-owner selection; source datasets remain subject
+to their own provider terms documented in `DATA_LICENSES.md`.
 
 ## PostgreSQL readiness
 

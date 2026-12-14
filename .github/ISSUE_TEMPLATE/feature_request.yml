@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a scoped product, API, pipeline, or scientific-method change
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and users
+      description: What problem is this solving, and who needs it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest useful implementation and its acceptance criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and evidence
+      description: Note API, schema, scientific, licensing, reproducibility, or security implications.
