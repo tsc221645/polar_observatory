@@ -3,6 +3,12 @@
 !.env.example
 /data/*
 !/data/fixtures/
+!/data/fixtures/**
+/data/bronze/
+/data/silver/
+/services/pipeline/.venv/
+/data/quarantine/
+/data/manifests/
 /backups/
 node_modules/
 dist/
@@ -12,3 +18,4 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 coverage/
+*.egg-info/

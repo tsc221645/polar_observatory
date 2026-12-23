@@ -52,6 +52,47 @@ curl http://127.0.0.1:8000/api/v1/sources
 It returns provider, product version, citation, terms URL, redistribution
 status, and expected refresh interval for each cataloged source.
 
+## Pipeline development slice
+
+The deterministic NSIDC parser and Bronze artifact staging live under
+`services/pipeline`. They currently use only the Python standard library and
+must be run from that directory:
+
+```sh
+cd services/pipeline
+PYTHONPATH=. python -m unittest discover -s tests
+PYTHONPATH=. python -m polar_pipeline.cli parse-nsidc ../../data/fixtures/nsidc/synthetic_south_daily_extent.csv
+PYTHONPATH=. python -m polar_pipeline.cli stage-bronze ../../data/fixtures/nsidc/synthetic_south_daily_extent.csv --output ../../data/bronze --synthetic
+```
+
+The committed CSV is synthetic and is not an official NSIDC dataset. Bronze
+outputs, manifests, and quarantine data are runtime artifacts ignored by Git.
+
+Silver output includes deterministic JSONL and, with the pinned Parquet extra,
+a typed Parquet file. Create the environment and install the optional adapter:
+
+```sh
+cd services/pipeline
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[parquet]'
+```
+
+Build both formats from a known artifact checksum:
+
+```sh
+cd services/pipeline
+PYTHONPATH=. python -m polar_pipeline.cli build-silver \
+  ../../data/fixtures/nsidc/synthetic_south_daily_extent.csv \
+  --output ../../data/silver/nsidc/4/demo \
+  --artifact-sha256 d7b22ac1779d67e0125c24a211a9a04c8e975e85801f2567d4619509a86d1939 \
+  --parquet-output ../../data/silver/nsidc/4/demo/observations.parquet
+```
+
+The Silver manifest reconciles accepted and quarantined rows. Duplicate dates
+are never overwritten silently: exact repeats and conflicting repeats receive
+separate quarantine reason codes. PyArrow is optional for parser-only work and
+is pinned to `27.0.0` for the current Python 3.14 environment.
+
 ## Contribution and licensing
 
 Changes to `main` should use pull requests and Conventional Commits. Review
